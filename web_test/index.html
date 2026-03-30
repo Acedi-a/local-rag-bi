@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+    <head></head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title></title>BI IA RAG | Reportes de Ventas</title>
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    </head>
+
+    <body class="min-h-screen bg-slate-100 text-slate-800">
+        <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+            <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">BI</div>
+                    <div></div>
+                        <h1 class="text-lg font-semibold leading-tight sm:text-xl">Panel BI + IA (Local)</h1>
+                        <p class="text-xs text-slate-500 sm:text-sm">RAG empresarial sobre <span class="font-medium">ventas.csv</span></p>
+                    </div>
+                </div>
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                    Entorno local activo
+                </div>
+            </div>
+        </header>
+
+        <main class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <!-- Sidebar -->
+            <aside class="lg:col-span-3 xl:col-span-2">
+                <nav class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Navegación</p>
+                    <ul class="space-y-2 text-sm">
+                        <li></li>
+                            <a
+                                href="#dashboard"
+                                class="block rounded-lg bg-slate-900 px-3 py-2 font-medium text-white transition hover:bg-slate-700"
+                            >
+                                Vista general
+                            </a>
+                        </li>
+                        <li></li>
+                            <a
+                                href="#reporte"
+                                class="block rounded-lg px-3 py-2 font-medium text-slate-700 transition hover:bg-slate-100"
+                            >
+                                Generar reporte IA
+                            </a>
+                        </li>
+                        <li></li>
+                            <a
+                                href="#detalle"
+                                class="block rounded-lg px-3 py-2 font-medium text-slate-700 transition hover:bg-slate-100"
+                            >
+                                Detalle de datos
+                            </a>
+                        </li>
+                        <li></li>
+                            <a
+                                href="#chat"
+                                class="block rounded-lg px-3 py-2 font-medium text-slate-700 transition hover:bg-slate-100"
+                            >
+                                Chat RAG
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Dataset</p>
+                        <p class="mt-1 text-sm font-medium text-slate-700">documentos/ventas.csv</p>
+                        <p id="datasetRows" class="mt-1 text-xs text-slate-500">Filas: --</p>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Content -->
+            <section class="space-y-6 lg:col-span-9 xl:col-span-10">
+                <!-- Dashboard -->
+                <section id="dashboard" class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div id="dashboardLoading" class="hidden absolute inset-0 z-10 rounded-2xl bg-white/70 backdrop-blur-[1px]">
+                        <div class="flex h-full items-center justify-center">
+                            <div class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm">
+                                Cargando métricas...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+                        <div></div>
+                            <h2 class="text-lg font-semibold sm:text-xl">Vista general de ventas</h2>
+                            <p class="text-sm text-slate-500">Resumen ejecutivo automático del CSV para contexto de negocio.</p>
+                        </div>
+                        <button
+                            id="btnRefrescar"
+                            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                        >
+                            <span></span>Actualizar datos</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                        <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Período</p>
+                            <p id="kpiPeriodo" class="mt-1 text-sm font-semibold text-slate-900">--</p>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Total ventas</p>
+                            <p id="kpiVentas" class="mt-1 text-lg font-semibold text-slate-900">$ --</p>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Transacciones</p>
+                            <p id="kpiTransacciones" class="mt-1 text-lg font-semibold text-slate-900">--</p>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Ticket promedio</p>
+                            <p id="kpiTicket" class="mt-1 text-lg font-semibold text-slate-900">$ --</p>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Categorías</p>
+                            <p id="kpiCategorias" class="mt-1 text-lg font-semibold text-slate-900">--</p>
+                        </article>
+                    </div>
+
+                    <div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        <div class="rounded-xl border border-slate-200 p-4">
+                            <h3 class="mb-3 text-sm font-semibold text-slate-700">Ventas por categoría</h3>
+                            <div id="resCategorias" class="space-y-2 text-sm text-slate-700">
+                                <p class="text-slate-400">Sin datos</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 p-4">
+                            <h3 class="mb-3 text-sm font-semibold text-slate-700">Top productos</h3>
+                            <div id="resTopProductos" class="space-y-2 text-sm text-slate-700">
+                                <p class="text-slate-400">Sin datos</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 p-4">
+                            <h3 class="mb-3 text-sm font-semibold text-slate-700">Desempeño por vendedor</h3>
+                            <div id="resVendedores" class="space-y-2 text-sm text-slate-700">
+                                <p class="text-slate-400">Sin datos</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 p-4">
+                            <h3 class="mb-3 text-sm font-semibold text-slate-700">Tendencia mensual</h3>
+                            <div id="resMeses" class="space-y-2 text-sm text-slate-700">
+                                <p class="text-slate-400">Sin datos</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reporte IA -->
+                <section id="reporte" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <h2 class="text-lg font-semibold sm:text-xl">Módulo de generación de reportes con IA</h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Generá, ajustá y aprobá reportes para indexarlos automáticamente en ChromaDB.
+                    </p>
+
+                    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        <div class="space-y-3">
+                            <label for="txtInstrucciones" class="block text-sm font-medium text-slate-700">
+                                Instrucciones adicionales para la IA
+                            </label>
+                            <textarea
+                                id="txtInstrucciones"
+                                rows="6"
+                                placeholder="Ej: enfocar el análisis en el rendimiento trimestral y riesgos comerciales."
+                                class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none placeholder:text-slate-400 focus:border-slate-500"
+                            ></textarea>
+
+                            <div class="flex flex-wrap gap-2">
+                                <button
+                                    id="btnGenerar"
+                                    class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+                                >
+                                    Generar reporte
+                                </button>
+                                <button
+                                    id="btnLimpiarInstrucciones"
+                                    class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                                >
+                                    Limpiar instrucciones
+                                </button>
+                                <button
+                                    id="btnAprobar"
+                                    class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+                                >
+                                    Aprobar e indexar
+                                </button>
+                            </div>
+
+                            <p id="estadoReporte" class="text-xs text-slate-500">Listo</p>
+                            <p id="ultimaAprobacion" class="text-xs text-slate-500">Última aprobación: --</p>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <h3 class="mb-3 text-sm font-semibold text-slate-700">Checklist del flujo</h3>
+                            <ol class="space-y-2 text-sm text-slate-600">
+                                <li class="flex gap-2">
+                                    <span class="font-semibold text-slate-800">1.</span>
+                                    Cargar métricas actuales del CSV.
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="font-semibold text-slate-800">2.</span>
+                                    Generar reporte con modelo local.
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="font-semibold text-slate-800">3.</span>
+                                    Revisar y ajustar con nuevas instrucciones.
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="font-semibold text-slate-800">4.</span>
+                                    Aprobar e indexar en base vectorial.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-semibold text-slate-700">Preview del reporte</h3>
+                            <div id="accionesReporte" class="hidden flex items-center gap-2">
+                                <button id="btnCopiarReporte" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                    Copiar
+                                </button>
+                                <button id="btnDescargarReporte" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                    Descargar TXT
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                            <div id="reporteEmpty" class="p-4 text-sm text-slate-400">
+                                Aquí aparecerá el reporte generado por la IA...
+                            </div>
+                            <pre id="reportePreview" class="hidden max-h-[480px] overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed text-slate-800"></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Chat RAG -->
+                <section id="chat" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="mb-4">
+                        <h2 class="text-lg font-semibold sm:text-xl">Chat empresarial con RAG</h2>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Preguntá sobre reportes indexados. También podés filtrar por una fuente específica.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 lg:grid-cols-12">
+                        <input
+                            id="chatPregunta"
+                            type="text"
+                            placeholder="Ej: ¿Qué tendencia muestran las ventas por mes y qué riesgo principal ves?"
+                            class="lg:col-span-8 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-slate-500"
+                        />
+                        <input
+                            id="chatFiltroFuente"
+                            type="text"
+                            placeholder="Filtro fuente (opcional), ej: reporte_ventas_20260329_214559"
+                            class="lg:col-span-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-slate-500"
+                        />
+                        <button
+                            id="btnChatEnviar"
+                            class="lg:col-span-1 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+                        >
+                            Preguntar
+                        </button>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                        <label for="chatNChunks" class="font-medium text-slate-600">Chunks</label>
+                        <input
+                            id="chatNChunks"
+                            type="number"
+                            min="1"
+                            max="12"
+                            value="4"
+                            class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-700 outline-none focus:border-slate-500"
+                        />
+                        <span id="chatEstado">Listo para consultar.</span>
+                    </div>
+
+                    <div id="chatHistorial" class="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <p class="text-sm text-slate-400">Todavía no hay preguntas.</p>
+                    </div>
+                </section>
+
+                <!-- Tabla -->
+                <section id="detalle" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div></div>
+                            <h2 class="text-lg font-semibold sm:text-xl">Detalle del dataset</h2>
+                            <p class="text-sm text-slate-500">Muestra tabular de registros para validación rápida.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input
+                                id="searchInput"
+                                type="text"
+                                placeholder="Filtrar filas..."
+                                class="w-52 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-slate-500"
+                            />
+                            <span id="tablaCount" class="text-xs text-slate-500">0 registros</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-auto rounded-xl border border-slate-200">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead id="tablaHead" class="bg-slate-50">
+                                <tr></tr>
+                                    <th class="px-4 py-2 text-left font-medium text-slate-600">Fecha</th>
+                                    <th class="px-4 py-2 text-left font-medium text-slate-600">Categoría</th>
+                                    <th class="px-4 py-2 text-left font-medium text-slate-600">Producto</th>
+                                    <th class="px-4 py-2 text-left font-medium text-slate-600">Vendedor</th>
+                                    <th class="px-4 py-2 text-right font-medium text-slate-600">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </main>
+
+        <div id="toastHost" class="pointer-events-none fixed right-4 top-4 z-50 flex w-full max-w-xs flex-col gap-2"></div>
+
+        <footer class="mx-auto w-full max-w-7xl px-4 pb-8 pt-2 text-xs text-slate-500 sm:px-6 lg:px-8">
+            BI IA RAG · FastAPI + Tailwind + JS · Operación local
+        </footer>
+
+        <script src="./script.js"></script>
+    </body>
+</html>

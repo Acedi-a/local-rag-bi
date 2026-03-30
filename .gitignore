@@ -1,0 +1,6 @@
+venv/
+chroma_db/
+documentos/reportes_generados/
+__pycache__/
+*.pyc
+.env
