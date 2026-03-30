@@ -1,122 +1,158 @@
-# BI IA RAG
+# 🧠 local-rag-bi
 
-Proyecto de prueba para validar un flujo completo de BI + IA local con RAG:
-- lectura de ventas desde CSV,
-- generación de reportes con LLM local,
-- indexación vectorial en ChromaDB,
-- chat RAG con query rewriting y respuesta con fuentes.
+> Sistema RAG local para dashboards BI — generá, indexá y consultá reportes empresariales con IA local, sin enviar datos a la nube.
 
-La meta de este proyecto fue aprender y validar una arquitectura realista para luego escalarla a casos más grandes.
+![Python](https://img.shields.io/badge/Python-3.10+-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-green)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-vector--db-orange)
+![LM Studio](https://img.shields.io/badge/LM_Studio-local--llm-purple)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+---
+
+## ¿Qué es esto?
+
+Proyecto de prueba para validar un flujo completo de **BI + IA local con RAG**:
+
+- Lectura de ventas desde CSV
+- Generación de reportes con LLM local
+- Indexación vectorial en ChromaDB
+- Chat RAG con query rewriting y respuesta con fuentes citadas
+
+La meta fue aprender y validar una arquitectura realista para luego escalarla a casos más grandes.
+
+---
+
+## Flujo principal
+```
+CSV de ventas
+     ↓
+Métricas y KPIs
+     ↓
+IA genera reporte  ←→  Humano revisa y aprueba
+     ↓
+Indexación en ChromaDB
+     ↓
+Ejecutivo pregunta → RAG responde con fuentes
+```
+
+---
 
 ## Qué incluye
 
-- API en FastAPI para métricas, reportes y chat RAG
-- Frontend web en web_test con panel de métricas, generación de reporte y chat
-- Indexación de reportes aprobados en ChromaDB
-- Query rewriting antes de la búsqueda vectorial
-- Enriquecimiento automático del reporte con insights explícitos
+- **API en FastAPI** — métricas, generación de reportes y chat RAG
+- **Frontend web** — panel de métricas, generador de reporte y chat empresarial
+- **Indexación vectorial** — reportes aprobados se indexan en ChromaDB automáticamente
+- **Query rewriting** — la pregunta se reescribe antes de buscar para mejorar retrieval
+- **Enriquecimiento de reportes** — se agregan frases explícitas de hallazgos al indexar
 
-## Qué no se sube al repositorio
+---
 
-- carpeta documentos
-- carpeta chroma_db
+## Estructura del proyecto
+```
+local-rag-bi/
+├── web_test/
+│   ├── app.py          ← backend FastAPI
+│   ├── index.html      ← interfaz web
+│   └── script.js       ← lógica frontend
+├── indexar_multi.py    ← indexación de múltiples documentos
+├── consultar_multi.py  ← consultas por terminal
+├── generar_reporte.py  ← generación de reportes por terminal
+├── requirements.txt
+└── .gitignore
+```
 
-El proyecto está preparado para funcionar aunque esos datos se regeneren localmente.
+> **No se incluyen** las carpetas `documentos/` ni `chroma_db/` — se regeneran localmente.
 
-## Estructura principal
+---
 
-- web_test/app.py: backend FastAPI
-- web_test/index.html: interfaz web
-- web_test/script.js: lógica frontend
-- consultar_multi.py y otros scripts .py: utilidades de indexación y consulta
+## Instalación y ejecución
 
-## Flujo funcional
+### 1. Clonar y crear entorno
+```bash
+git clone https://github.com/tuusuario/local-rag-bi.git
+cd local-rag-bi
+python -m venv venv
+venv\Scripts\activate       # Windows
+# source venv/bin/activate  # Linux/Mac
+pip install -r requirements.txt
+```
 
-1. El frontend carga métricas desde el CSV.
-2. Se generan KPIs, resúmenes y tabla de detalle.
-3. El usuario genera un reporte con IA local.
-4. El reporte se enriquece con frases clave de hallazgos.
-5. Al aprobar, se guarda TXT y se indexa en ChromaDB.
-6. El chat RAG responde usando chunks recuperados + fuentes.
-7. Antes de recuperar chunks, la pregunta se reescribe para mejorar retrieval.
+### 2. Preparar datos
+
+Crear la carpeta `documentos/` y agregar:
+- `ventas.csv` con columnas: `fecha, producto, categoria, cantidad, precio_unitario, total, vendedor`
+- PDFs opcionales para indexar como documentos adicionales
+
+### 3. Levantar LM Studio
+
+- Cargar un modelo LLM (recomendado: `liquidai.lfm2-2.6b-exp`)
+- Cargar un modelo de embeddings (recomendado: `text-embedding-embeddinggemma-300m`)
+- Activar el servidor local en `http://localhost:1234`
+
+### 4. Levantar la API
+```bash
+python -m uvicorn web_test.app:app --reload --host 127.0.0.1 --port 8000
+```
+
+### 5. Abrir la interfaz
+
+Abrir `web_test/index.html` en el navegador.
+
+---
 
 ## Endpoints principales
 
-- GET /api/health
-- GET /api/metricas
-- POST /api/reporte/generar
-- POST /api/reporte/aprobar
-- GET /api/reporte/estado
-- POST /api/rag/chat
+| Endpoint | Método | Descripción |
+|---|---|---|
+| `/api/health` | GET | Estado del servidor |
+| `/api/metricas` | GET | KPIs calculados desde el CSV |
+| `/api/reporte/generar` | POST | Genera reporte con LLM |
+| `/api/reporte/aprobar` | POST | Guarda e indexa el reporte |
+| `/api/reporte/estado` | GET | Estado del reporte actual |
+| `/api/rag/chat` | POST | Chat con query rewriting + RAG |
 
-## Requisitos
+---
 
-- Python 3.10+
-- LM Studio corriendo localmente
-- Un modelo LLM cargado
-- Un modelo de embeddings cargado
+## Benchmarks
+Algo básico, pero identifiqué el modelo adecuado según calidad/eficiencia.
 
-Valores usados en el proyecto:
-- LLM: liquidai.lfm2-2.6b-exp
-- Embeddings: text-embedding-embeddinggemma-300m
+> Medidos en: Ryzen 5 3600X · GTX 1060 6GB · 16GB DDR4 · Windows 11
 
-## Entorno de pruebas (hardware)
+### Modelos LLM
 
-- CPU: AMD Ryzen 5 3600X
-- GPU: NVIDIA GTX 1060 6GB
-- RAM: 16GB DDR4 3200MHz
-- Sistema operativo: Windows 11
+Pregunta de prueba: *¿Según las ventas por categoría, dónde debería aumentar y reducir activos?*
 
-Nota sobre modelos GGUF:
-- En LM Studio, los modelos GGUF suelen correr principalmente en CPU.
-- Dependiendo de configuración y backend, puede haber offload parcial a GPU para acelerar inferencia.
-- En este proyecto se priorizó estabilidad local y tiempos razonables para uso interactivo.
+| Modelo | Tiempo | Tokens | Calidad | Veredicto |
+|---|---|---|---|---|
+| LFM 1.2B instruct | 1.7s | 1,004 | Bajo | Muy chico para RAG |
+| Nemotron 4B | 19.1s | 1,503 | Excelente | Muy lento |
+| LFM 1.2B Thinking | 18.3s | 2,373 | Bueno | Costo alto sin ganancia |
+| **LFM 2.6B exp** | **7.3s** | **1,178** | **Muy bueno** | ✅ Ganador |
 
-## Ejecución local rápida
+> Los modelos Thinking no aportan ventaja en RAG — el contexto ya está dado, no hace falta razonar desde cero.
 
-1. Crear y activar entorno virtual.
-2. Instalar dependencias del proyecto.
-3. Levantar API:
-   python -m uvicorn web_test.app:app --reload --host 127.0.0.1 --port 8000
-4. Abrir web_test/index.html en navegador.
-
-## Benchmark LLM (chat RAG)
-
-Benchmarks medidos en el hardware descrito en la sección Entorno de pruebas.
-
-Pregunta de prueba:
-Según las ventas por categoría, dónde debería aumentar y reducir activos.
-
-| Modelo | Tiempo LLM | Tokens totales | Calidad | Veredicto |
-| --- | --- | --- | --- | --- |
-| LFM 1.2B instruct | 1.7s | 1,004 | Bajo, sin datos concretos | Muy chico |
-| Nemotron 4B | 19.1s | 1,503 | Excelente, con fuentes y porcentajes | Muy lento |
-| LFM 1.2B Thinking | 18.3s | 2,373 | Bueno, pero costo alto | No conviene para RAG |
-| LFM 2.6B exp | 7.3s | 1,178 | Muy bueno y consistente | Ganador |
-
-Conclusión:
-LFM 2.6B ofrece el mejor balance calidad-tiempo para chat empresarial local.
-
-## Benchmark embeddings
-
-Benchmarks medidos en el hardware descrito en la sección Entorno de pruebas.
+### Modelos de Embedding
 
 | Métrica | nomic-embed-text-v1.5 F32 | gemma-300m |
-| --- | --- | --- |
+|---|---|---|
 | Tamaño | 547.7 MB | 328.58 MB |
-| Indexación total (111 chunks) | ~48.4s | ~45.4s |
+| Indexación (111 chunks) | ~48.4s | ~45.4s |
 | Promedio por chunk | ~0.41s | ~0.39s |
 | Búsqueda por consulta | ~2.5s | ~2.0–2.5s |
+| Calidad de recuperación | Chunk correcto en 3er lugar | ✅ Chunk correcto en 1er lugar |
 
-Resultado observado:
-- gemma-300m recuperó mejor el chunk correcto y en mejor posición
-- menor tamaño y menor consumo
-- rendimiento ligeramente superior o equivalente
+---
 
-Conclusión:
-En este proyecto, text-embedding-embeddinggemma-300m fue la mejor opción global.
+## Requisitos del entorno
 
-## Aprendizaje clave
+- Python 3.10+
+- [LM Studio](https://lmstudio.ai/) corriendo localmente
+- Un modelo LLM cargado y activo
+- Un modelo de embeddings cargado y activo
 
-En RAG, la calidad del contexto recuperado y su orden pesan más que el razonamiento largo del modelo.
-Un modelo thinking puede consumir muchos tokens sin mejorar el resultado final si el contexto ya está bien dado.
+---
+
+## ¿Qué aprendí?
+
+> En RAG, la calidad del contexto recuperado y su orden importan más que el razonamiento largo del modelo. Un modelo chico con buen contexto supera a un modelo grande sin él.
