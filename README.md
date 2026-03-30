@@ -12,14 +12,17 @@
 
 ## ¿Qué es esto?
 
-Proyecto de prueba para validar un flujo completo de **BI + IA local con RAG**:
+Primer proyecto personal explorando RAG + IA local desde cero. La idea fue 
+validar si era posible construir un flujo completo de **BI + IA local con RAG** 
+sin servicios externos, usando solo herramientas locales y open source:
 
 - Lectura de ventas desde CSV
 - Generación de reportes con LLM local
 - Indexación vectorial en ChromaDB
 - Chat RAG con query rewriting y respuesta con fuentes citadas
 
-La meta fue aprender y validar una arquitectura realista para luego escalarla a casos más grandes.
+La meta no fue hacer algo perfecto sino aprender construyendo algo real 
+y funcional de punta a punta, para luego escalarlo a casos más serios.
 
 ---
 
